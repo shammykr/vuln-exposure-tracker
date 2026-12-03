@@ -167,3 +167,42 @@ func (s *Store) SBOMComponents(sbomID int64) ([]Component, error) {
 	}
 	return out, rows.Err()
 }
+
+// ComponentHit is a deployment whose latest SBOM contains a component.
+type ComponentHit struct {
+	DeploymentID int64
+	Component    Component
+}
+
+// FindComponent searches the latest SBOM of every deployment for a package.
+// name matches the full OSV name or its last segment (so "log4j-core"
+// finds "org.apache.logging.log4j:log4j-core"). version and ecosystem are
+// optional filters.
+func (s *Store) FindComponent(name, ver, eco string) ([]ComponentHit, error) {
+	rows, err := s.DB.Query(`
+		SELECT sb.deployment_id, c.ecosystem, c.pkg_name, c.version
+		FROM sboms sb
+		JOIN sbom_components sc ON sc.sbom_id = sb.id
+		JOIN components c ON c.id = sc.component_id
+		WHERE sb.id = (SELECT id FROM sboms WHERE deployment_id = sb.deployment_id
+		               ORDER BY imported_at DESC, id DESC LIMIT 1)
+		  AND (lower(c.pkg_name) = lower(?1)
+		       OR lower(c.pkg_name) LIKE '%:' || lower(?1)
+		       OR lower(c.pkg_name) LIKE '%/' || lower(?1))
+		  AND (?2 = '' OR c.version = ?2 OR c.version = '')
+		  AND (?3 = '' OR lower(c.ecosystem) = lower(?3) OR c.ecosystem = '')
+		ORDER BY sb.deployment_id, c.pkg_name`, name, ver, eco)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []ComponentHit
+	for rows.Next() {
+		var h ComponentHit
+		if err := rows.Scan(&h.DeploymentID, &h.Component.Ecosystem, &h.Component.Name, &h.Component.Version); err != nil {
+			return nil, err
+		}
+		out = append(out, h)
+	}
+	return out, rows.Err()
+}
