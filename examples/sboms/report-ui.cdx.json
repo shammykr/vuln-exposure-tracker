@@ -1,0 +1,13 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:c4d2e8a1-0b3f-4e6a-9c71-8a2f5d3b1e66",
+  "version": 1,
+  "metadata": {
+    "component": { "type": "application", "name": "report-ui", "version": "2.0.0" }
+  },
+  "components": [
+    { "type": "library", "name": "lodash", "purl": "pkg:npm/lodash" },
+    { "type": "library", "name": "react", "version": "18.2.0", "purl": "pkg:npm/react@18.2.0" }
+  ]
+}

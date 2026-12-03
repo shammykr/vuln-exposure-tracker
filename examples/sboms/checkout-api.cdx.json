@@ -1,0 +1,15 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:3e671687-395b-41f5-a30f-a58921a69b79",
+  "version": 1,
+  "metadata": {
+    "component": { "type": "application", "name": "checkout-api", "version": "3.4.0" }
+  },
+  "components": [
+    { "type": "library", "name": "express", "version": "4.18.2", "purl": "pkg:npm/express@4.18.2" },
+    { "type": "library", "name": "lodash", "version": "4.17.20", "purl": "pkg:npm/lodash@4.17.20" },
+    { "type": "library", "group": "@aws-sdk", "name": "client-s3", "version": "3.400.0", "purl": "pkg:npm/%40aws-sdk/client-s3@3.400.0" },
+    { "type": "library", "name": "jsonwebtoken", "version": "9.0.2", "purl": "pkg:npm/jsonwebtoken@9.0.2" }
+  ]
+}

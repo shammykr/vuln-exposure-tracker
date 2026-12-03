@@ -1,0 +1,15 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "serialNumber": "urn:uuid:51f0a0c2-7c8e-4b8a-9d55-0e3c2a7b9f42",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2025-01-10T08:00:00Z",
+    "component": { "type": "application", "name": "billing-worker", "version": "0.7.3" }
+  },
+  "components": [
+    { "type": "library", "group": "org.apache.logging.log4j", "name": "log4j-core", "version": "2.12.1",
+      "purl": "pkg:maven/org.apache.logging.log4j/log4j-core@2.12.1" },
+    { "type": "library", "name": "requests", "version": "2.31.0", "purl": "pkg:pypi/requests@2.31.0" }
+  ]
+}
