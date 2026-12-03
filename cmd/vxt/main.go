@@ -71,6 +71,10 @@ func run(st *store.Store, args []string) error {
 		return cmdQueryCVE(st, rest[1:])
 	case cmd == "query" && sub == "component":
 		return cmdQueryComponent(st, rest[1:])
+	case cmd == "remediate":
+		return cmdRemediate(st, rest)
+	case cmd == "fixlist":
+		return cmdFixlist(st, rest)
 	default:
 		return fmt.Errorf("unknown command %q (see vxt --help)", joinCmd(cmd, sub))
 	}

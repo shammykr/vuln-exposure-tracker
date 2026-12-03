@@ -136,3 +136,51 @@ func looseNameMatch(component, pkg string) bool {
 		strings.HasSuffix(pkg, ":"+component) || strings.HasSuffix(pkg, "/"+component) ||
 		strings.HasSuffix(component, ":"+pkg) || strings.HasSuffix(component, "/"+pkg)
 }
+
+// RemediationState combines a finding with any recorded remediation.
+// SBOM evidence wins over manual status: a deployment marked patched whose
+// SBOM generated after that mark still contains the vulnerable version is
+// reopened.
+type RemediationState int
+
+const (
+	NoAction          RemediationState = iota // not affected, nothing recorded
+	Open                                      // affected, not patched
+	Verify                                    // exposure unknown, nothing recorded
+	PatchedPending                            // marked patched, no newer SBOM yet
+	PatchedVerified                           // marked patched and current fresh SBOM shows no match
+	PatchedUnverified                         // marked patched, exposure unknown
+	Reopened                                  // marked patched, newer SBOM still vulnerable
+)
+
+func (s RemediationState) String() string {
+	return [...]string{"-", "open", "verify", "patched (awaiting new SBOM)", "patched (SBOM confirms)",
+		"patched (unverified)", "REOPENED (newer SBOM still vulnerable)"}[s]
+}
+
+// NeedsFix reports whether the pair still requires remediation work.
+func (s RemediationState) NeedsFix() bool { return s == Open || s == Reopened }
+
+// Remediation derives the remediation state of a finding.
+func Remediation(f Finding, r *store.Remediation) RemediationState {
+	patched := r != nil && r.Status == store.StatusPatched
+	switch f.Status {
+	case version.Affected:
+		if !patched {
+			return Open
+		}
+		if f.Deployment.GeneratedAt.After(r.UpdatedAt) {
+			return Reopened
+		}
+		return PatchedPending
+	case version.Unknown:
+		if patched {
+			return PatchedUnverified
+		}
+		return Verify
+	}
+	if patched {
+		return PatchedVerified
+	}
+	return NoAction
+}

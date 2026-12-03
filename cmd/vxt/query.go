@@ -11,7 +11,6 @@ import (
 
 	"github.com/shammykr/vuln-exposure-tracker/internal/exposure"
 	"github.com/shammykr/vuln-exposure-tracker/internal/store"
-	"github.com/shammykr/vuln-exposure-tracker/internal/version"
 )
 
 // splitPositional lets a positional argument appear before or after flags.
@@ -62,14 +61,15 @@ func cmdQueryCVE(st *store.Store, args []string) error {
 		fmt.Println()
 
 		findings := ev.Evaluate(adv)
+		rems, err := st.Remediations()
+		if err != nil {
+			return err
+		}
 		counts := map[string]int{}
 		tw := tabwriter.NewWriter(os.Stdout, 0, 4, 2, ' ', 0)
 		fmt.Fprintln(tw, "DEPLOYMENT\tENV\tEXPOSURE\tREMEDIATION\tCOMPONENTS\tDETAIL")
 		for _, f := range findings {
-			remStatus := "-"
-			if f.Status != version.NotAffected {
-				remStatus = "open"
-			}
+			remStatus := exposure.Remediation(f, rems[adv.ID][f.Deployment.ID]).String()
 			counts[f.Label()]++
 			fmt.Fprintf(tw, "%s\t%s\t%s\t%s\t%s\t%s\n", f.Deployment.Name, dash(f.Deployment.Environment),
 				f.Label(), remStatus, dash(strings.Join(f.Components, ", ")), f.Reason)
