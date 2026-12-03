@@ -129,3 +129,41 @@ func (s *Store) ImportSBOM(deployment, env, sourceFile string, doc *sbom.Documen
 	}
 	return sbomID, tx.Commit()
 }
+
+// Component is a stored component as linked from an SBOM snapshot.
+type Component struct {
+	Ecosystem string
+	Name      string
+	Version   string
+}
+
+func (c Component) String() string {
+	s := c.Name
+	if c.Ecosystem != "" {
+		s = c.Ecosystem + ":" + s
+	}
+	if c.Version != "" {
+		s += "@" + c.Version
+	}
+	return s
+}
+
+// SBOMComponents returns all components linked to an SBOM snapshot.
+func (s *Store) SBOMComponents(sbomID int64) ([]Component, error) {
+	rows, err := s.DB.Query(`SELECT c.ecosystem, c.pkg_name, c.version
+		FROM sbom_components sc JOIN components c ON c.id = sc.component_id
+		WHERE sc.sbom_id = ? ORDER BY c.pkg_name, c.version`, sbomID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Component
+	for rows.Next() {
+		var c Component
+		if err := rows.Scan(&c.Ecosystem, &c.Name, &c.Version); err != nil {
+			return nil, err
+		}
+		out = append(out, c)
+	}
+	return out, rows.Err()
+}

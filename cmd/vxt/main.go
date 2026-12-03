@@ -65,6 +65,8 @@ func run(st *store.Store, args []string) error {
 		return cmdDeploymentList(st, rest[1:])
 	case cmd == "import" && sub == "sbom":
 		return cmdImportSBOM(st, rest[1:])
+	case cmd == "import" && sub == "advisory":
+		return cmdImportAdvisory(st, rest[1:])
 	default:
 		return fmt.Errorf("unknown command %q (see vxt --help)", joinCmd(cmd, sub))
 	}
